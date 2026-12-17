@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Work Meeting — Online Retail Insights (10 Slides)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --slide-bg: #ffffff;
+    --primary: #1e3a5f;
+    --accent: #2f6f9f;
+    --amber: #d97706;
+    --ink: #1f2937;
+    --muted: #64748b;
+    --soft: #f1f5f9;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .deck {
+    width: min(1120px, 94vw);
+    height: min(640px, 84vh);
+    position: relative;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--slide-bg);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    padding: 46px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    z-index: 2;
+  }
+  .slide.dark {
+    background: linear-gradient(135deg, #10243d 0%, #1e3a5f 55%, #244f7a 100%);
+    color: #ffffff;
+  }
+  .slide .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .slide.dark .eyebrow { color: #93c5fd; }
+  h1 { font-size: 42px; line-height: 1.15; margin-bottom: 16px; }
+  h2 { font-size: 30px; color: var(--primary); margin-bottom: 18px; line-height: 1.2; }
+  .slide.dark h2 { color: #ffffff; }
+  p.lead { font-size: 18px; color: var(--muted); max-width: 760px; line-height: 1.5; }
+  .slide.dark p.lead { color: #cbd5e1; }
+
+  /* Staggered animations on active slide */
+  .slide .anim {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .slide.active .anim {
+    animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--d, 0) * 110ms);
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseAccent {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .pulse { animation: pulseAccent 2.4s ease-in-out infinite; display: inline-block; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .kpi {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .kpi:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(30,58,95,0.12); }
+  .kpi .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .val { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 8px; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* Bar Chart */
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 290px;
+    gap: 8px;
+    padding: 24px 10px 8px 10px;
+    background: var(--soft);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 14px;
+  }
+  .bar-col {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .bar-val { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .bar-track { width: 100%; max-width: 44px; height: 210px; display: flex; align-items: flex-end; }
+  .bar-fill {
+    width: 100%;
+    height: 0%;
+    border-radius: 6px 6px 0 0;
+    transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active .bar-fill { height: var(--h); }
+  .bar-lbl { font-size: 11px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 14px;
+  }
+  .card {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .card.amber { border-left-color: var(--amber); }
+  .card h3 { font-size: 17px; color: var(--primary); margin-bottom: 10px; }
+  .card ul { padding-left: 18px; font-size: 14.5px; line-height: 1.65; color: var(--ink); }
+
+  .big-stat { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+  .big-stat.amber { color: var(--amber); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13.5px;
+  }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+  th { background: var(--primary); color: #fff; font-weight: 600; }
+  tbody tr:nth-child(even) { background: var(--soft); }
+
+  .slide-num {
+    position: absolute;
+    bottom: 18px;
+    right: 26px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .slide.dark .slide-num { color: #94a3b8; }
+
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #e2e8f0;
+    font-size: 13px;
+  }
+  button {
+    background: #1e3a5f;
+    color: #fff;
+    border: 1px solid #3b82f6;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  button:hover { background: #2f6f9f; transform: translateY(-1px); }
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    background: #38bdf8;
+    transition: width 0.35s ease;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="deck" id="deck">
+  <!-- Slide 1 -->
+  <section class="slide dark active">
+    <div class="eyebrow anim" style="--d:0">Weekly Work Meeting &bull; 5–10 Min Briefing</div>
+    <h1 class="anim" style="--d:1">Online Retail Dataset:<br>Key Insights &amp; Risks</h1>
+    <p class="lead anim" style="--d:2">A concise executive overview of 541,909 transaction line items (Dec 2010 – Dec 2011), highlighting revenue trends, customer concentration, data quality flags, and leadership questions.</p>
+    <div class="slide-num">1 / 10</div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Overview</div>
+    <h2 class="anim" style="--d:1">Dataset at a Glance</h2>
+    <div class="kpi-grid">
+      <div class="kpi anim" style="--d:2"><div class="lbl">Total Rows</div><div class="val">541,909</div><div class="sub">8 columns (latin1 CSV)</div></div>
+      <div class="kpi anim" style="--d:3"><div class="lbl">Positive Sales</div><div class="val">10.67M</div><div class="sub">530,104 clean positive rows</div></div>
+      <div class="kpi anim" style="--d:4"><div class="lbl">Unique Invoices</div><div class="val">25,900</div><div class="sub">19,960 positive invoices</div></div>
+      <div class="kpi anim" style="--d:5"><div class="lbl">Customers &amp; Markets</div><div class="val">4,372</div><div class="sub">Across 38 countries</div></div>
+    </div>
+    <div class="card amber anim" style="--d:6" style="margin-top:22px;">
+      <strong>Bottom line:</strong> Raw line-value sums to <strong>9,747,747.93</strong> after cancellations and adjustments—always separate clean positive sales from returns before presenting KPIs.
+    </div>
+    <div class="slide-num">2 / 10</div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Time-Series Trend</div>
+    <h2 class="anim" style="--d:1">Monthly Positive Revenue Surges in Q4</h2>
+    <div class="chart anim" style="--d:2">
+      
+      <div class="bar-col">
+        <div class="bar-val">0.82M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:54.6%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">10-12</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.69M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:45.8%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-01</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.52M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:34.7%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-02</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.72M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:47.5%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-03</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.54M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:35.6%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-04</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.77M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:51.0%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-05</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.76M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:50.5%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-06</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.72M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:47.6%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-07</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.76M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:50.3%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-08</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">1.06M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:70.1%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-09</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">1.15M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:76.5%; background:#2f6f9f;"></div>
+        </div>
+        <div class="bar-lbl">11-10</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">1.51M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:100.0%; background:#d97706;"></div>
+        </div>
+        <div class="bar-lbl">11-11</div>
+      </div>
+
+      <div class="bar-col">
+        <div class="bar-val">0.64M</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--h:42.3%; background:#94a3b8;"></div>
+        </div>
+        <div class="bar-lbl">11-12*</div>
+      </div>
+    </div>
+    <p class="lead anim" style="--d:3" style="margin-top:12px; font-size:14px;">*Peak in <strong>Nov 2011 (1.51M)</strong>; <strong>Dec 2011 (0.64M)</strong> covers only <strong>8 active trading days</strong> through Dec 9—do not compare raw totals against full months.</p>
+    <div class="slide-num">3 / 10</div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Operating Rhythm</div>
+    <h2 class="anim" style="--d:1">Peak Trading Days &amp; Hours</h2>
+    <div class="two-col">
+      <div class="card anim" style="--d:2">
+        <h3>By Day of Week</h3>
+        <ul>
+          <li><strong>Thursday leads:</strong> 2.20M positive revenue across 4,246 invoices.</li>
+          <li><strong>Tuesday AOV:</strong> Highest avg. revenue per positive invoice (613.01).</li>
+          <li><strong>No Saturday rows:</strong> Zero Saturday transactions in the dataset.</li>
+          <li><strong>Sunday:</strong> Lowest average positive invoice value (369.25).</li>
+        </ul>
+      </div>
+      <div class="card amber anim" style="--d:3">
+        <h3>By Hour of Day</h3>
+        <ul>
+          <li><strong>10:00 peak:</strong> 1.45M positive revenue (2,361 invoices).</li>
+          <li><strong>12:00 peak:</strong> 1.44M positive revenue (3,220 invoices).</li>
+          <li><strong>15:00 peak:</strong> 1.35M positive revenue (2,336 invoices).</li>
+          <li><strong>Action:</strong> Schedule outreach &amp; fulfillment staffing for weekday mornings.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">4 / 10</div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Concentration Risk</div>
+    <h2 class="anim" style="--d:1">A Small Core Drives Most Revenue</h2>
+    <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="card amber anim" style="--d:2"><div class="lbl">Top 1% Customers</div><div class="big-stat amber pulse">31.8%</div><div class="sub">of positive customer spend</div></div>
+      <div class="card anim" style="--d:3"><div class="lbl">Top 10% Customers</div><div class="big-stat">61.3%</div><div class="sub">of positive customer spend</div></div>
+      <div class="card anim" style="--d:4"><div class="lbl">One-Time Buyers</div><div class="big-stat">34.4%</div><div class="sub">1,493 of 4,338 positive buyers</div></div>
+    </div>
+    <p class="lead anim" style="--d:5" style="margin-top:20px; font-size:15.5px;">Just <strong>95 VIP/Bulk customers</strong> (21+ orders) generate <strong>31.29%</strong> of total positive customer spend (<strong>2,788,458.01</strong>), averaging <strong>29,352.19</strong> each.</p>
+    <div class="slide-num">5 / 10</div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Customer Lifecycle</div>
+    <h2 class="anim" style="--d:1">RFM Segmentation (n = 4,338 Customers)</h2>
+    <table class="anim" style="--d:2">
+      <thead>
+        <tr>
+          <th>Segment</th><th>Customers</th><th>% Buyers</th><th>Avg. Recency</th><th>Avg. Freq.</th><th>Avg. Spend</th><th>% Spend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Champions</strong></td><td>947</td><td>21.8%</td><td>13d</td><td>11.2</td><td>6,078</td><td><strong>64.6%</strong></td></tr>
+<tr><td><strong>Loyal Repeaters</strong></td><td>702</td><td>16.2%</td><td>71d</td><td>5.2</td><td>1,926</td><td><strong>15.2%</strong></td></tr>
+<tr><td><strong>Mid-Tier / Core</strong></td><td>1,215</td><td>28.0%</td><td>73d</td><td>2.1</td><td>741</td><td><strong>10.1%</strong></td></tr>
+<tr><td><strong>At-Risk High Spenders</strong></td><td>170</td><td>3.9%</td><td>161d</td><td>2.0</td><td>2,710</td><td><strong>5.2%</strong></td></tr>
+<tr><td><strong>Hibernating / Lapsed</strong></td><td>994</td><td>22.9%</td><td>220d</td><td>1.1</td><td>302</td><td><strong>3.4%</strong></td></tr>
+<tr><td><strong>Recent / New Buyers</strong></td><td>310</td><td>7.1%</td><td>18d</td><td>1.2</td><td>462</td><td><strong>1.6%</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="lead anim" style="--d:3" style="margin-top:14px; font-size:14.5px;">Snapshot: <strong>2011-12-10 12:50</strong>. Protect <strong>Champions (64.6% of spend)</strong> and run targeted win-back offers on <strong>At-Risk High Spenders (170 buyers, avg. 2,710 spend)</strong>.</p>
+    <div class="slide-num">6 / 10</div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Geography</div>
+    <h2 class="anim" style="--d:1">UK Volume vs. International Wholesale</h2>
+    <div class="two-col">
+      <div class="card anim" style="--d:2">
+        <h3>United Kingdom (Core Base)</h3>
+        <ul>
+          <li><strong>91.4% of rows</strong> (495,478) &amp; <strong>84.6% of pos. revenue</strong> (9.03M).</li>
+          <li><strong>3,920 positive customers</strong> across 18,019 positive invoices.</li>
+          <li>Avg. positive line value: <strong>18.60</strong>.</li>
+        </ul>
+      </div>
+      <div class="card amber anim" style="--d:3">
+        <h3>International Markets (37 Countries)</h3>
+        <ul>
+          <li><strong>15.4% of pos. revenue</strong> (1.64M) from just <strong>8.6% of rows</strong>.</li>
+          <li>Avg. positive line value: <strong>36.49</strong> (~2&times; UK).</li>
+          <li><strong>Netherlands:</strong> 285.4k from 9 customers; <strong>EIRE:</strong> 283.5k from 3 customers.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">7 / 10</div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Data Quality</div>
+    <h2 class="anim" style="--d:1">Key Flags to Disclose Before Reporting</h2>
+    <div class="two-col">
+      <div class="card amber anim" style="--d:2">
+        <h3>Revenue &amp; Ledger Flags</h3>
+        <ul>
+          <li><strong>5,268 extra exact-duplicate rows</strong> (10,147 involved total).</li>
+          <li><strong>9,288 C-cancellation rows</strong> (-896,812.49); <strong>0</strong> match base invoice strings directly.</li>
+          <li><strong>Postage/fees mixed in:</strong> DOT (206.2k) &amp; POST (78.1k).</li>
+        </ul>
+      </div>
+      <div class="card anim" style="--d:3">
+        <h3>Customer &amp; Catalog Flags</h3>
+        <ul>
+          <li><strong>135,080 rows (~25%)</strong> missing <code>CustomerID</code>.</li>
+          <li><strong>8 CustomerIDs</strong> appear across multiple countries.</li>
+          <li><strong>650 StockCodes</strong> have multiple descriptions (whitespace/casing).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">8 / 10</div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide">
+    <div class="eyebrow anim" style="--d:0">Decision Making</div>
+    <h2 class="anim" style="--d:1">Priority Questions for Leadership</h2>
+    <div class="two-col">
+      <div class="card anim" style="--d:2">
+        <h3>Commercial &amp; Operations</h3>
+        <ul>
+          <li>How do we protect top wholesale accounts (EIRE, Netherlands, VIPs)?</li>
+          <li>Why are cancellations higher in <strong>Germany (4.77%)</strong> &amp; <strong>EIRE (3.68%)</strong>?</li>
+          <li>How do we convert the <strong>34.4% one-time buyers</strong> into repeaters?</li>
+        </ul>
+      </div>
+      <div class="card amber anim" style="--d:3">
+        <h3>CFO, Legal &amp; Compliance</h3>
+        <ul>
+          <li>Are duplicates &amp; pass-through postage removed from reported sales?</li>
+          <li>What is true gross margin? (COGS is absent from <code>data.csv</code>.)</li>
+          <li>Do cross-border VAT &amp; credit-note audit trails meet statutory rules?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">9 / 10</div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide dark">
+    <div class="eyebrow anim" style="--d:0">Next Steps</div>
+    <h2 class="anim" style="--d:1">Recommended Weekly Action Plan</h2>
+    <ul class="anim" style="--d:2" style="font-size:18px; line-height:1.9; margin: 12px 0 0 22px; color:#e2e8f0;">
+      <li>Standardize clean positive merchandise views vs. returns &amp; fee tables.</li>
+      <li>Audit the 5,268 duplicate rows and Germany / EIRE cancellation drivers.</li>
+      <li>Launch retention check-ins for Champions &amp; At-Risk High Spenders.</li>
+      <li>Confirm Dec 2011 full-month data, COGS, and CRM ID capture gaps.</li>
+    </ul>
+    <div class="slide-num">10 / 10</div>
+  </section>
+</div>
+
+<div class="controls">
+  <button id="prevBtn">&larr; Prev</button>
+  <span id="counter">Slide 1 of 10</span>
+  <button id="nextBtn">Next &rarr;</button>
+  <span style="color:#94a3b8; font-size:12px;">(Use &larr; / &rarr; arrow keys)</span>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let idx = 0;
+
+  function show(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counter.textContent = `Slide ${idx + 1} of ${slides.length}`;
+    progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => show(idx - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => show(idx + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(idx + 1);
+    if (e.key === 'ArrowLeft') show(idx - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>
